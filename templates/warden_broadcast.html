@@ -1,0 +1,112 @@
+{% extends "warden_dashboard.html" %}
+
+{% block content %}
+
+<style>
+.header{
+    margin-bottom:30px;
+}
+
+.header h1{
+    margin:0;
+    font-size:32px;
+}
+
+.header p{
+    margin-top:5px;
+    color:#94a3b8;
+}
+
+.card-container{
+    display:flex;
+    gap:30px;
+}
+
+.card{
+    flex:1;
+    background:#111c2e;
+    padding:25px;
+    border-radius:15px;
+}
+
+textarea{
+    width:100%;
+    box-sizing:border-box;
+    height:120px;
+    padding:15px;
+    border-radius:10px;
+    border:none;
+    background:#1e293b;
+    color:white;
+    resize:none; /* ✅ disable resize */
+}
+
+button.primary{
+    margin-top:15px;
+    padding:12px 20px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg,#38bdf8,#6366f1);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+button.primary:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 2px #38bdf8,
+               0 10px 25px rgba(56,189,248,0.3);
+}
+
+.message-box{
+    background:#1e293b;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:15px;
+}
+
+.time{
+    font-size:12px;
+    color:#94a3b8;
+}
+</style>
+
+<div class="header">
+    <h1>Broadcast Messages</h1>
+    <p>Send announcements to all students in your block.</p>
+</div>
+
+<div class="card-container">
+
+    <!-- Send Broadcast Card -->
+    <div class="card">
+        <h3>📢 Send New Broadcast</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="message" placeholder="Type your message here..." required></textarea>
+
+            <button type="submit" class="primary">
+                ✈ Send to All Students
+            </button>
+        </form>
+    </div>
+
+    <!-- Sent Messages Card -->
+    <div class="card">
+        <h3>📩 Sent Messages</h3>
+
+        {% for b in broadcasts %}
+        <div class="message-box">
+            <div class="time">{{ b.created_at|time:"H:i A" }}</div>
+            <p style="margin-top:10px;">{{ b.message }}</p>
+        </div>
+        {% empty %}
+        <p>No broadcast messages yet.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

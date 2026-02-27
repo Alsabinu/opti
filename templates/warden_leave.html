@@ -1,0 +1,234 @@
+{% extends "warden_dashboard.html" %}
+{% block content %}
+
+<style>
+.leave-header{
+    margin-bottom:30px;
+}
+
+.leave-header h1{
+    font-size:32px;
+    margin:0;
+}
+
+.leave-header p{
+    color:#94a3b8;
+}
+
+.tabs{
+    display:flex;
+    gap:15px;
+    margin:25px 0;
+}
+
+.tab{
+    padding:8px 20px;
+    border-radius:20px;
+    background:#1e293b;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.tab.active{
+    background:#2563eb;
+    color:white;
+}
+
+.leave-card{
+    background:#111c2e;
+    border-left:6px solid #f59e0b;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.leave-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.status{
+    background:#f59e0b;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+    color:black;
+}
+
+.reason{
+    margin-top:10px;
+    color:#cbd5e1;
+}
+
+.actions{
+    margin-top:15px;
+}
+
+.approve{
+    background:#22c55e;
+    border:none;
+    padding:8px 15px;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+    margin-right:10px;
+}
+
+.reject{
+    background:#ef4444;
+    border:none;
+    padding:8px 15px;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+}
+
+/* ✅ Tab switching */
+.tab-content{
+    display:none;
+}
+
+.tab-content.active{
+    display:block;
+}
+
+/* ✅ LIGHT MODE FIX FOR LEAVE PAGE */
+.light-mode .leave-card{
+    background:white;
+    color:#1e293b;
+    border-left:6px solid #f59e0b;
+}
+
+.light-mode .reason{
+    color:#475569;
+}
+
+/* Normal tab */
+.light-mode .tab{
+    background:#e2e8f0;
+    color:#1e293b;
+    border:1px solid transparent;
+    transition:all 0.2s ease;
+}
+
+/* Hover effect */
+.light-mode .tab:hover{
+    background:#f1f5f9;                 /* slightly lighter */
+    border:1px solid #93c5fd;           /* soft blue border */
+    transform:translateY(-2px);         /* slight lift */
+    box-shadow:0 4px 8px rgba(0,0,0,0.08);
+}
+
+/* Active tab */
+.light-mode .tab.active{
+    background:#bfdbfe !important;      /* ✅ color inside oval */
+    color:#1e293b !important;
+    border:1px solid #3b82f6 !important;
+    transform:translateY(-2px);
+    box-shadow:0 6px 12px rgba(59,130,246,0.20);
+}
+
+.light-mode .status{
+    background:#f59e0b;
+    color:black;
+}
+
+/* ✅ ✅ REMOVE SQUARE AROUND TABS (OVERRIDE BASE TEMPLATE) */
+.light-mode .tabs{
+    background:transparent !important;
+    border:none !important;
+}
+
+</style>
+
+<div class="leave-header">
+    <h1>Leave Applications</h1>
+    <p>Review and approve student leave requests.</p>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab('pending', this)">
+        Pending ({{ pending_leaves|length }})
+    </div>
+    <div class="tab" onclick="showTab('processed', this)">
+        Processed ({{ processed_leaves|length }})
+    </div>
+</div>
+
+<!-- PENDING LEAVES -->
+<div id="pending" class="tab-content active">
+{% for leave in pending_leaves %}
+<div class="leave-card">
+
+    <div class="leave-top">
+        <div>
+            <strong>{{ leave.student.user.username }} – Room {{ leave.student.room_no }}</strong><br>
+            <small>
+                {{ leave.from_date }} → {{ leave.to_date }}
+                (Applied: {{ leave.applied_on|date:"Y-m-d" }})
+            </small>
+        </div>
+
+        <div class="status">
+            {{ leave.status|upper }}
+        </div>
+    </div>
+
+    <div class="reason">
+        {{ leave.reason }}
+    </div>
+
+    <form method="POST" class="actions">
+        {% csrf_token %}
+        <input type="hidden" name="leave_id" value="{{ leave.id }}">
+        <button name="decision" value="approved" class="approve">✔ Approve</button>
+        <button name="decision" value="rejected" class="reject">✖ Reject</button>
+    </form>
+
+</div>
+{% empty %}
+<p>No pending leave requests.</p>
+{% endfor %}
+</div>
+
+<!-- PROCESSED LEAVES -->
+<div id="processed" class="tab-content">
+{% for leave in processed_leaves %}
+<div class="leave-card">
+
+    <div class="leave-top">
+        <div>
+            <strong>{{ leave.student.user.username }} – Room {{ leave.student.room_no }}</strong><br>
+            <small>
+                {{ leave.from_date }} → {{ leave.to_date }}
+            </small>
+        </div>
+
+        <div class="status">
+            {{ leave.status|upper }}
+        </div>
+    </div>
+
+    <div class="reason">
+        {{ leave.reason }}
+    </div>
+
+</div>
+{% empty %}
+<p>No processed leave requests.</p>
+{% endfor %}
+</div>
+
+<script>
+function showTab(id, el){
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+</script>
+
+{% endblock %}

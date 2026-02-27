@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Attendance</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+}
+
+.container{
+    padding:40px;
+}
+
+.card{
+    background:#1e293b;
+    padding:25px;
+    border-radius:10px;
+    margin-bottom:30px;
+}
+
+select{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:6px;
+    border:none;
+}
+
+button{
+    padding:10px 15px;
+    margin-top:15px;
+    background:#6366f1;
+    border:none;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #334155;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Student Attendance</h1>
+
+<div class="card">
+<h3>Mark Attendance</h3>
+
+<form method="POST">
+{% csrf_token %}
+
+<select name="student_id">
+{% for s in students %}
+<option value="{{ s.id }}">{{ s.user.username }}</option>
+{% endfor %}
+</select>
+
+<select name="status">
+<option value="present">Present</option>
+<option value="absent">Absent</option>
+</select>
+
+<button type="submit">Mark Attendance</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Today's Attendance ({{ today }})</h3>
+
+<p>Present: {{ present_count }}</p>
+<p>Absent: {{ absent_count }}</p>
+
+<table>
+<tr>
+<th>Student</th>
+<th>Status</th>
+</tr>
+
+{% for record in today_records %}
+<tr>
+<td>{{ record.student.user.username }}</td>
+<td>
+{% if record.present %}
+Present
+{% else %}
+Absent
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+
+</table>
+</div>
+
+</div>
+
+</body>
+</html>

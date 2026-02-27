@@ -1,0 +1,276 @@
+{% extends "warden_dashboard.html" %}
+{% block content %}
+
+<style>
+.page-header{
+    margin-bottom:30px;
+}
+
+.page-header h1{
+    font-size:36px;
+    margin:5px 0;
+}
+
+.page-header p{
+    color:#94a3b8;
+}
+
+.card{
+    background:#111c2e;
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:30px;
+}
+
+.form-row{
+    display:flex;
+    gap:20px;
+    margin-bottom:25px;
+}
+
+select, input[type="date"]{
+    flex:1;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:#1e293b;
+    color:white;
+}
+
+.meal-grid{
+    display:flex;
+    gap:20px;
+    margin-top:20px;
+}
+
+.alert-message{
+    background:#22c55e;
+    color:white;
+    padding:12px 18px;
+    border-radius:10px;
+    font-weight:600;
+    margin-bottom:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.meal-card{
+    flex:1;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+    cursor:pointer;
+    border:1px solid #1f2a3a;
+    background:#1e293b;
+}
+
+.meal-card:hover{
+    border:1px solid #38bdf8;
+    box-shadow:0 8px 20px rgba(56,189,248,0.25);
+}
+
+.meal-content{
+    padding:20px;
+    border-radius:15px;
+    background:transparent;
+}
+
+.meal-options{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    margin-top:10px;
+    white-space:nowrap;
+}
+
+.meal-card{
+    position:relative;
+}
+
+.meal-card input:checked + .meal-content{
+    border:1px solid #38bdf8;
+    box-shadow:0 8px 20px rgba(56,189,248,0.25);
+    background:transparent;
+}
+
+.meal-icon{
+    font-size:40px;
+    margin-bottom:10px;
+}
+
+.save-btn{
+    margin-top:25px;
+    padding:12px 25px;
+    border:none;
+    border-radius:12px;
+    background:#10b981;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+.save-btn:hover{
+    box-shadow:0 0 0 2px #38bdf8,
+               0 10px 25px rgba(56,189,248,0.3);
+}
+
+.light-mode .card{
+    background:white;
+    color:#1e293b;
+    border:1px solid #cbd5e1;
+}
+
+.light-mode select,
+.light-mode input[type="date"]{
+    background:white;
+    color:#1e293b;
+    border:1px solid #cbd5e1;
+}
+
+.light-mode .meal-card{
+    background:#ffffff;
+    color:#1e293b;
+    border:1px solid #cbd5e1;
+}
+
+.light-mode .meal-card:hover{
+    outline:2px solid #3b82f6;
+}
+
+.light-mode .meal-card input:checked + .meal-content{
+    border:2px solid #3b82f6;
+    box-shadow:0 6px 15px rgba(0,0,0,0.08);
+}
+</style>
+
+<div class="page-header">
+    <h1>Mark Mess for Student</h1>
+    <p>Manually select meals on behalf of students when required.</p>
+</div>
+
+{% if messages %}
+    <div id="alertBox">
+        {% for message in messages %}
+            <div class="alert-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="card">
+
+    <h3>Meal Selection for Student</h3>
+
+    <!-- ✅ Student Selection Form (GET) -->
+<form method="GET">
+    <div class="form-row">
+        <select name="student_id" onchange="this.form.submit()">
+            <option value="">Select Student</option>
+            {% for s in students %}
+                <option value="{{ s.id }}"
+                {% if selected_student_id == s.id|stringformat:"s" %}selected{% endif %}>
+                    {{ s.user.username }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <input type="date" name="date" value="{{ today|date:'Y-m-d' }}">
+    </div>
+</form>
+
+<!-- ✅ Food Save Form (POST) -->
+<form method="POST">
+    {% csrf_token %}
+    <input type="hidden" name="student_id" value="{{ selected_student_id }}">
+        
+
+        <div class="meal-grid">
+
+            <!-- BREAKFAST -->
+            <div class="meal-card">
+                <div class="meal-content">
+                    <div class="meal-icon">🍳</div>
+                    <strong>Breakfast</strong>
+
+                    <div class="meal-options">
+                        <label>
+                            <input type="radio" name="breakfast" value="yes"
+                            {% if selected_record and selected_record.breakfast %}checked{% endif %}>
+                            Opt-In
+                        </label>
+
+                        <label>
+                            <input type="radio" name="breakfast" value="no"
+                            {% if selected_record and selected_record.breakfast == False %}checked{% endif %}>
+                            Opt-Out
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LUNCH -->
+            <div class="meal-card">
+                <div class="meal-content">
+                    <div class="meal-icon">🌞</div>
+                    <strong>Lunch</strong>
+
+                    <div class="meal-options">
+                        <label>
+                            <input type="radio" name="lunch" value="yes"
+                            {% if selected_record and selected_record.lunch %}checked{% endif %}>
+                            Opt-In
+                        </label>
+
+                        <label>
+                            <input type="radio" name="lunch" value="no"
+                            {% if selected_record and selected_record.lunch == False %}checked{% endif %}>
+                            Opt-Out
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DINNER -->
+            <div class="meal-card">
+                <div class="meal-content">
+                    <div class="meal-icon">🌙</div>
+                    <strong>Dinner</strong>
+
+                    <div class="meal-options">
+                        <label>
+                            <input type="radio" name="dinner" value="yes"
+                            {% if selected_record and selected_record.dinner %}checked{% endif %}>
+                            Opt-In
+                        </label>
+
+                        <label>
+                            <input type="radio" name="dinner" value="no"
+                            {% if selected_record and selected_record.dinner == False %}checked{% endif %}>
+                            Opt-Out
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="submit" class="save-btn">💾 Save Meals</button>
+
+    </form>
+
+</div>
+
+<script>
+setTimeout(function(){
+    const alertBox = document.getElementById("alertBox");
+    if(alertBox){
+        alertBox.style.transition = "opacity 0.5s ease";
+        alertBox.style.opacity = "0";
+        setTimeout(() => alertBox.remove(), 500);
+    }
+}, 4000);
+</script>
+
+{% endblock %}

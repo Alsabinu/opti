@@ -1,0 +1,258 @@
+{% extends "warden_dashboard.html" %}
+{% block content %}
+
+<style>
+.page-header{
+    margin-bottom:30px;
+}
+
+.breadcrumb{
+    font-size:14px;
+    color:#64748b;
+}
+
+.page-header h1{
+    font-size:36px;
+    margin:5px 0;
+}
+
+.page-header p{
+    color:#94a3b8;
+}
+
+.card{
+    background:#111c2e;
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:30px;
+}
+
+.form-row{
+    display:flex;
+    gap:20px;
+}
+
+select{
+    flex:1;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:#1e293b;
+    color:white;
+}
+
+button.primary{
+    margin-top:15px;
+    padding:12px 25px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg,#38bdf8,#6366f1);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+button.primary:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 2px #38bdf8,
+               0 10px 25px rgba(56,189,248,0.3);
+}
+
+/* ✅ UPDATED SMALL TOAST STYLE */
+.toast-message{
+    position:fixed;
+    top:90px;
+    right:40px;
+    background:#22c55e;
+    color:white;
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:500;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+    animation:slideIn 0.3s ease;
+    z-index:9999;
+}
+
+@keyframes slideIn{
+    from{ opacity:0; transform:translateX(20px); }
+    to{ opacity:1; transform:translateX(0); }
+}
+
+.overview{
+    display:flex;
+    gap:25px;
+}
+
+.stat-card{
+    flex:1;
+    background:#1e293b;
+    padding:25px;
+    border-radius:15px;
+    position:relative;
+}
+
+.stat-card h2{
+    font-size:40px;
+    margin:0;
+}
+
+.stat-card p{
+    margin-top:5px;
+    color:#94a3b8;
+}
+
+.stat-present::after{
+    content:"";
+    width:80px;
+    height:80px;
+    background:#22c55e;
+    border-radius:50%;
+    position:absolute;
+    right:20px;
+    top:20px;
+    opacity:0.15;
+}
+
+.stat-absent::after{
+    content:"";
+    width:80px;
+    height:80px;
+    background:#ef4444;
+    border-radius:50%;
+    position:absolute;
+    right:20px;
+    top:20px;
+    opacity:0.15;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    text-align:left;
+    padding:15px;
+    background:#1e293b;
+    color:#94a3b8;
+}
+
+td{
+    padding:15px;
+    border-bottom:1px solid #1e293b;
+}
+
+.status-present{
+    background:#22c55e;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.status-absent{
+    background:#ef4444;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+</style>
+
+<div class="page-header">
+    <h1>Student Attendance</h1>
+    <p>Mark and manage attendance for students.</p>
+</div>
+
+<!-- ✅ SMALL FLOATING ATTENDANCE MESSAGE -->
+{% if messages %}
+    {% for message in messages %}
+        {% if "attendance" in message.tags %}
+            <div id="toastMessage" class="toast-message">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<!-- MARK ATTENDANCE CARD -->
+<div class="card">
+    <h3>Mark Attendance for Student</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="mark_attendance">
+
+        <div class="form-row">
+            <select name="student_id">
+                <option value="">Select Student</option>
+                {% for s in students %}
+                <option value="{{ s.id }}">{{ s.user.username }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+            </select>
+        </div>
+
+        <button type="submit" class="primary">✔ Mark Attendance</button>
+    </form>
+</div>
+
+<!-- OVERVIEW -->
+<div class="card">
+    <h3>Today's Attendance Overview</h3>
+
+    <div class="overview">
+        <div class="stat-card stat-present">
+            <h2>{{ present_count }}</h2>
+            <p>Present</p>
+        </div>
+
+        <div class="stat-card stat-absent">
+            <h2>{{ absent_count }}</h2>
+            <p>Absent</p>
+        </div>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+    <table>
+        <tr>
+            <th>STUDENT</th>
+            <th>ROOM</th>
+            <th>STATUS</th>
+        </tr>
+
+        {% for record in today_records %}
+        <tr>
+            <td>{{ record.student.user.username }}</td>
+            <td>{{ record.student.room_no }}</td>
+            <td>
+                {% if record.present %}
+                <span class="status-present">Present</span>
+                {% else %}
+                <span class="status-absent">Absent</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- ✅ AUTO-HIDE AFTER 3 SECONDS -->
+<script>
+setTimeout(function(){
+    const toast = document.getElementById("toastMessage");
+    if(toast){
+        toast.style.transition = "opacity 0.4s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 400);
+    }
+}, 3000);
+</script>
+
+{% endblock %}

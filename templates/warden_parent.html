@@ -1,0 +1,151 @@
+{% extends "warden_dashboard.html" %}
+{% block content %}
+
+<style>
+.page-header{
+    margin-bottom:30px;
+}
+
+.page-header h1{
+    font-size:36px;
+    margin:0;
+}
+
+.page-header p{
+    color:#94a3b8;
+    margin-top:5px;
+}
+
+.card{
+    background:#111c2e;
+    padding:25px;
+    border-radius:15px;
+    margin-bottom:30px;
+}
+
+.notification-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#1e293b;
+    padding:15px;
+    border-radius:12px;
+    margin-top:15px;
+}
+
+/* ✅ RENAMED to avoid overriding sidebar avatar */
+.student-avatar{
+    width:45px;
+    height:45px;
+    background:#38bdf8;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+.sent-badge{
+    background:#10b981;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+select, textarea{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:#1e293b;
+    color:white;
+    margin-top:15px;
+}
+
+textarea{
+    width:100%;
+    box-sizing:border-box;
+    height:120px;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    background:#1e293b;
+    color:white;
+    resize:none;
+}
+
+.send-btn{
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(90deg,#38bdf8,#6366f1);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+.send-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 2px #38bdf8,
+               0 10px 25px rgba(56,189,248,0.3);
+}
+</style>
+
+<div class="page-header">
+    <h1>Parent Notifications</h1>
+    <p>Automatically send messages when students are absent from hostel.</p>
+</div>
+
+<!-- Automatic Notifications -->
+<div class="card">
+    <h3>🤖 Automatic Notifications</h3>
+    <p style="color:#94a3b8;">Messages sent automatically when student marked absent</p>
+
+    {% for record in today_records %}
+        {% if not record.present %}
+        <div class="notification-row">
+            <div style="display:flex;align-items:center;gap:15px;">
+                <div class="student-avatar">
+                    {{ record.student.user.username|first }}
+                </div>
+                <div>
+                    <strong>{{ record.student.user.username }} – {{ record.student.room_no }}</strong><br>
+                    <small style="color:#94a3b8;">
+                        Parent notified at {{ today }}
+                    </small>
+                </div>
+            </div>
+            <div class="sent-badge">Sent</div>
+        </div>
+        {% endif %}
+    {% endfor %}
+
+</div>
+
+<!-- Custom Message -->
+<div class="card">
+    <h3>✉ Send Custom Message to Parent</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="parent_message">
+
+        <select name="student_id">
+            <option>Select Student</option>
+            {% for s in students %}
+            <option value="{{ s.id }}">{{ s.user.username }}</option>
+            {% endfor %}
+        </select>
+
+        <textarea name="parent_message_text" placeholder="Message to parent..."></textarea>
+
+        <button type="submit" class="send-btn">
+            📩 Send Message
+        </button>
+    </form>
+
+</div>
+
+{% endblock %}

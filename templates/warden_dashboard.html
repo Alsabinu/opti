@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Warden Panel</title>
+
+<!-- ✅ ADD POPPINS FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:#0f172a;
+    color:white;
+    transition:0.3s;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+    width:270px;
+    min-height:100vh;
+    background:linear-gradient(180deg,#0b1220,#0f1c2e);
+    position:fixed;
+    padding:25px 20px 80px 20px;   /* ✅ increased bottom spacing */
+    display:flex;
+    flex-direction:column;
+    box-sizing:border-box;
+}
+
+/* ✅ UPDATED LOGO WITH POPPINS */
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:35px;
+    margin-left:-8px;   /* ✅ moves logo slightly left */
+}
+
+.logo-icon{
+    width:60px;
+    height:60px;
+    min-width:60px;
+    min-height:60px;
+    border-radius:50%;
+    background:linear-gradient(145deg,#4facfe,#00f2fe);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    flex-shrink:0;
+}
+
+.logo-text{
+    font-family:'Poppins',sans-serif;
+    font-size:36px;
+    font-weight:600;
+    letter-spacing:0.5px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+}
+
+/* ===== PROFILE ===== */
+.profile{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding-bottom:15px;     /* slightly reduced */
+    border-bottom:1px solid #1e293b;
+    margin-bottom:15px;      /* slightly reduced */
+    margin-top:-10px;        /* ✅ moves it upward */
+}
+
+.avatar{
+    width:65px;      /* ✅ smaller circle */
+    height:65px;     /* ✅ smaller circle */
+    border-radius:50%;
+    background:linear-gradient(135deg,#4facfe,#43e97b);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:600;
+    font-size:24px;  /* ✅ slightly smaller letter */
+    color:white;
+}
+
+.profile-text strong{
+    display:block;
+}
+
+.profile-text span{
+    font-size:12px;
+    color:#38bdf8;
+}
+
+/* ✅ KEEP FLEX */
+.menu{
+    flex:1;
+}
+
+.menu-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.menu-item:hover{
+    background:#1e293b;
+}
+
+.menu-item.active{
+    background:#1e293b;
+    border:1px solid #3b82f6;
+    box-shadow:0 0 0 1px #3b82f6;
+}
+
+.badge{
+    background:#ef4444;
+    font-size:12px;
+    padding:2px 8px;
+    border-radius:12px;
+    margin-left:auto;
+}
+
+/* ✅ UPDATED LOGOUT */
+.logout{
+    margin-top:auto;
+    padding-top:20px;
+}
+
+.logout button{
+    background:#ef4444;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:30px;   /* ✅ pill shape */
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+.logout button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 2px #ef4444,
+               0 10px 25px rgba(239,68,68,0.4);
+    background:#dc2626;
+}.logout button{
+    background:transparent;              /* ❌ no red fill */
+    width:100%;
+    padding:14px;
+    border:2px solid transparent;         /* invisible border by default */
+    border-radius:30px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.25s ease;
+}
+
+.logout button:hover{
+    transform:translateY(-3px);           /* ✅ keep upward motion */
+    border:2px solid #38bdf8;              /* ✅ border appears on hover */
+    box-shadow:0 10px 25px rgba(56,189,248,0.25); /* soft glow */
+    background:rgba(56,189,248,0.08);      /* subtle hover background */
+}
+/* ===== CONTENT ===== */
+.content{
+    margin-left:290px;
+    padding:40px;
+}
+
+/* ===== DARK / LIGHT MODE ===== */
+
+.light-mode{
+    background:#f1f5f9;
+    color:#1e293b;
+}
+
+.light-mode .toggle-btn{
+    color:#1e293b !important;
+    background:#ffffff !important;
+    border:1px solid #cbd5e1 !important;
+}
+.light-mode .sidebar{
+    background:#ffffff;
+    border-right:1px solid #cbd5e1;
+}
+
+.light-mode .logo-text{
+    color:#2563eb;
+}
+
+.light-mode .profile-text span{
+    color:#2563eb;
+}
+
+.light-mode .menu-item{
+    color:#1e293b;
+}
+
+.light-mode .menu-item:hover{
+    background:#e2e8f0;
+}
+
+.light-mode .menu-item.active{
+    background:#dbeafe;
+    border:1px solid #2563eb;
+    box-shadow:0 0 0 1px #2563eb;
+}
+
+.light-mode .card,
+.light-mode .leave-card,
+.light-mode .message-box,
+.light-mode .notification-row,
+.light-mode .stat-card,
+.light-mode .meal-card,
+.light-mode .tab,
+.light-mode .tabs{
+    background:white !important;
+    color:#1e293b !important;
+    border:1px solid #cbd5e1 !important;
+}
+
+.light-mode input,
+.light-mode select,
+.light-mode textarea{
+    background:white !important;
+    color:#1e293b !important;
+    border:1px solid #cbd5e1 !important;
+}
+
+.light-mode table th{
+    background:#e2e8f0 !important;
+    color:#1e293b !important;
+}
+
+.light-mode table td{
+    border-bottom:1px solid #cbd5e1 !important;
+    color:#1e293b;   /* ✅ dark text for light mode */
+    border:1px solid #cbd5e1;
+    background:#ffffff;
+}
+
+.toggle-btn{
+    position:fixed;
+    top:20px;
+    right:30px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 18px;
+    border-radius:25px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    color:white;
+    font-weight:500;
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+.toggle-btn:hover{
+    background:rgba(255,255,255,0.15);
+}
+</style>
+</head>
+
+<body>
+
+<button class="toggle-btn" onclick="toggleMode()" id="modeToggle">
+    <span id="modeIcon">🌙</span>
+    <span id="modeText">Dark Mode</span>
+</button>
+
+<div class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">🍽</div>
+        <div class="logo-text">Optimess</div>
+    </div>
+
+    <div class="profile">
+    <div class="avatar">
+        {{ warden_name|slice:":1"|upper }}
+    </div>
+    <div class="profile-text">
+        <strong>{{ warden_name }}</strong>
+        <span>WARDEN</span>
+    </div>
+</div>
+
+    <div class="menu">
+
+        <a href="{% url 'warden_broadcast' %}" style="text-decoration:none;color:inherit;">
+            <div class="menu-item {% if active_page == 'broadcast' %}active{% endif %}">
+                📢 Broadcasts
+            </div>
+        </a>
+
+        <a href="{% url 'warden_leave' %}" style="text-decoration:none;color:inherit;">
+            <div class="menu-item {% if active_page == 'leave' %}active{% endif %}">
+                📝 Leave Applications
+                {% if pending_count > 0 %}
+                    <span class="badge">{{ pending_count }}</span>
+                {% endif %}
+            </div>
+        </a>
+
+        <a href="{% url 'warden_attendance' %}" style="text-decoration:none;color:inherit;">
+            <div class="menu-item {% if active_page == 'attendance' %}active{% endif %}">
+                👥 Student Attendance
+            </div>
+        </a>
+
+        <a href="{% url 'warden_mess' %}" style="text-decoration:none;color:inherit;">
+            <div class="menu-item {% if active_page == 'mess' %}active{% endif %}">
+                🍽 Mark Mess for Student
+            </div>
+        </a>
+
+        <a href="{% url 'warden_parent' %}" style="text-decoration:none;color:inherit;">
+            <div class="menu-item {% if active_page == 'parent' %}active{% endif %}">
+                ✉ Parent Messages
+            </div>
+        </a>
+
+    </div>
+
+    <div class="logout">
+        <a href="{% url 'logout' %}" style="text-decoration:none;">
+            <button type="button">Logout</button>
+        </a>
+    </div>
+
+</div>
+
+<div class="content">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<script>
+function toggleMode(){
+    document.body.classList.toggle("light-mode");
+
+    const icon = document.getElementById("modeIcon");
+    const text = document.getElementById("modeText");
+
+    if(document.body.classList.contains("light-mode")){
+        localStorage.setItem("mode","light");
+        icon.textContent="☀";
+        text.textContent="Light Mode";
+    } else{
+        localStorage.setItem("mode","dark");
+        icon.textContent="🌙";
+        text.textContent="Dark Mode";
+    }
+}
+window.onload = function(){
+    const icon = document.getElementById("modeIcon");
+    const text = document.getElementById("modeText");
+
+    if(localStorage.getItem("mode") === "light"){
+        document.body.classList.add("light-mode");
+        icon.textContent="☀";
+        text.textContent="Light Mode";
+    }
+}
+</script>
+
+</body>
+</html>
